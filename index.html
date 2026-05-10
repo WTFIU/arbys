@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>Protected Story Library</title>
+
+<!-- Markdown Parser -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #111827;
+        color: white;
+        height: 100vh;
+    }
+
+    /* LOGIN SCREEN */
+    #loginScreen {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .login-box {
+        background: #1f2937;
+        padding: 40px;
+        border-radius: 12px;
+        width: 320px;
+        text-align: center;
+        box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        margin-top: 15px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #3b82f6;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #2563eb;
+    }
+
+    .error {
+        color: #f87171;
+        margin-top: 10px;
+    }
+
+    /* APP */
+    #app {
+        display: none;
+        height: 100vh;
+    }
+
+    .sidebar {
+        width: 280px;
+        background: #1f2937;
+        border-right: 1px solid #374151;
+        overflow-y: auto;
+        padding: 20px;
+    }
+
+    .sidebar h2 {
+        margin-top: 0;
+    }
+
+    .story-item {
+        background: #374151;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .story-item:hover {
+        background: #4b5563;
+    }
+
+    .main {
+        flex: 1;
+        overflow-y: auto;
+        padding: 40px;
+    }
+
+    .layout {
+        display: flex;
+        height: 100vh;
+    }
+
+    /* Markdown Styling */
+    #storyContent h1,
+    #storyContent h2,
+    #storyContent h3 {
+        color: #60a5fa;
+    }
+
+    #storyContent p {
+        line-height: 1.7;
+    }
+
+    #storyContent code {
+        background: #1f2937;
+        padding: 2px 6px;
+        border-radius: 4px;
+    }
+
+    #storyContent pre {
+        background: #1f2937;
+        padding: 16px;
+        border-radius: 8px;
+        overflow-x: auto;
+    }
+
+    #storyContent blockquote {
+        border-left: 4px solid #3b82f6;
+        padding-left: 12px;
+        color: #cbd5e1;
+    }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+    <div class="login-box">
+        <h2>Story Vault</h2>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter password"
+        />
+
+        <button onclick="login()">Unlock</button>
+
+        <div class="error" id="error"></div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h2>Stories</h2>
+
+            <div id="storyList"></div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="main">
+            <div id="storyContent">
+                <h1>Welcome</h1>
+                <p>Select a story from the sidebar.</p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* =========================================
+   PASSWORD
+========================================= */
+
+const PASSWORD = "mypassword123";
+
+/* =========================================
+   STORIES
+   Add your markdown stories here
+========================================= */
+
+const stories = [
+
+{
+title: "The Lost Kingdom",
+content: `
+# The Lost Kingdom
+
+Once upon a time, there was a hidden kingdom beneath the sea.
+
+## Chapter 1
+
+The waves crashed against the cliffs.
+
+> "The ocean remembers everything."
+
+### Characters
+
+- Elric
+- Mira
+- The Deep King
+
+---
+
+The journey had begun.
+`
+},
+
+{
+title: "Cyber City",
+content: `
+# Cyber City
+
+Neon lights flickered across the rain-soaked streets.
+
+## Entry Log
+
+\`\`\`
+SYSTEM ONLINE
+ACCESS GRANTED
+\`\`\`
+
+The city never slept.
+`
+},
+
+{
+title: "Forest of Shadows",
+content: `
+# Forest of Shadows
+
+The trees whispered at night.
+
+## Warning
+
+Do not follow the lantern lights.
+`
+}
+
+];
+
+/* =========================================
+   LOGIN
+========================================= */
+
+function login() {
+
+    const entered =
+        document.getElementById("password").value;
+
+    if (entered === PASSWORD) {
+
+        document.getElementById("loginScreen")
+            .style.display = "none";
+
+        document.getElementById("app")
+            .style.display = "block";
+
+        loadStoryList();
+
+    } else {
+
+        document.getElementById("error")
+            .innerText = "Incorrect password.";
+    }
+}
+
+/* =========================================
+   LOAD STORY LIST
+========================================= */
+
+function loadStoryList() {
+
+    const storyList =
+        document.getElementById("storyList");
+
+    storyList.innerHTML = "";
+
+    stories.forEach((story, index) => {
+
+        const item = document.createElement("div");
+
+        item.className = "story-item";
+
+        item.innerText = story.title;
+
+        item.onclick = () => openStory(index);
+
+        storyList.appendChild(item);
+    });
+}
+
+/* =========================================
+   OPEN STORY
+========================================= */
+
+function openStory(index) {
+
+    const story = stories[index];
+
+    document.getElementById("storyContent").innerHTML =
+        marked.parse(story.content);
+}
+</script>
+
+</body>
+</html>
